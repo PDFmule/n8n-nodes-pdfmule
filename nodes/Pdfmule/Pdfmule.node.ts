@@ -25,7 +25,8 @@ export class Pdfmule implements INodeType {
 			{
 				name: 'pdfmuleApi',
 				required: true,
-			},
+			} 
+        ],
 		properties: [
 			{
 				displayName: 'Operation',
@@ -45,7 +46,7 @@ export class Pdfmule implements INodeType {
 				placeholder: 'Placeholder value',
 				description: 'The description text',
 			},
-// Added below
+            // Added below
 			{
 				displayName: 'Source Type',
 				name: 'sourceType',
@@ -87,7 +88,7 @@ export class Pdfmule implements INodeType {
 				placeholder: 'https://example.com',
 				description: 'Webpage URL to convert',
 			},
-// Added above
+            // Added above
 		],
 	};
 
