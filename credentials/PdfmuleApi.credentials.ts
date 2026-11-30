@@ -26,7 +26,7 @@ export class PdfmuleApi implements ICredentialType {
 		type: 'generic',
 		properties: {
 			headers: {
-				X-API-Key: '=Bearer {{$credentials.apiKey}}',
+				'X-API-Key': '={{$credentials.apiKey}}', //X-API-Key: '=Bearer {{$credentials.apiKey}}',
 			},
 		},
 	};

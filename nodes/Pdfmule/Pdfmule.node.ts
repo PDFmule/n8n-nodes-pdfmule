@@ -14,13 +14,18 @@ export class Pdfmule implements INodeType {
 		group: ['input'],
 		version: [1],
 		subtitle: '={{$parameter["myString"]}}',
-		description: 'Basic Example Node',
+		description: 'Convert HTML/CSS or webpage URLs to PDF, PNG, or JPEG image using PDFmule API',
 		defaults: {
-			name: 'Example',
+			name: 'PDFmule',
 		},
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
+		credentials: [
+			{
+				name: 'pdfmuleApi',
+				required: true,
+			},
 		properties: [
 			{
 				displayName: 'Operation',
@@ -40,6 +45,49 @@ export class Pdfmule implements INodeType {
 				placeholder: 'Placeholder value',
 				description: 'The description text',
 			},
+// Added below
+			{
+				displayName: 'Source Type',
+				name: 'sourceType',
+				type: 'options',
+				options: [
+					{ name: 'HTML / CSS', value: 'html' },
+					{ name: 'Webpage URL', value: 'url' },
+				],
+				default: 'html',
+				description: 'Choose either HTML/CSS or a webpage URL (never both)',
+			},
+			{
+				displayName: 'HTML',
+				name: 'html',
+				type: 'string',
+				typeOptions: {
+					rows: 6,
+				},
+				default: '',
+				required: true,
+				displayOptions: {
+					show: {
+						sourceType: ['html'],
+					},
+				},
+				description: 'Raw HTML/CSS markup to convert',
+			},
+			{
+				displayName: 'URL',
+				name: 'url',
+				type: 'string',
+				default: '',
+				required: true,
+				displayOptions: {
+					show: {
+						sourceType: ['url'],
+					},
+				},
+				placeholder: 'https://example.com',
+				description: 'Webpage URL to convert',
+			},
+// Added above
 		],
 	};
 
