@@ -57,6 +57,7 @@ export class Pdfmule implements INodeType {
 				displayName: 'Source Type',
 				name: 'sourceType',
 				type: 'options',
+				noDataExpression: true,
 				options: [
 					{ name: 'HTML / CSS', value: 'html' },
 					{ name: 'Webpage URL', value: 'url' },
@@ -106,21 +107,45 @@ export class Pdfmule implements INodeType {
 				const operation = this.getNodeParameter('operation', itemIndex) as string;
 				const sourceType = this.getNodeParameter('sourceType', itemIndex) as string;
 
+				let endpointUrl: string;
+				if (operation === 'convertPdf') {
+					endpointUrl = 'https://api.pdfmule.com/v1/convert/pdf';
+				} else if (operation === 'convertPng') {
+					endpointUrl = 'https://api.pdfmule.com/v1/convert/png';
+				} else if (operation === 'convertJpeg') {
+					endpointUrl = 'https://api.pdfmule.com/v1/convert/jpeg';
+				} else {
+					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
+						itemIndex,
+					});
+				}
+
 				const body: Record<string, unknown> = {};
 				if (sourceType === 'html') {
-					body.html = this.getNodeParameter('html', itemIndex) as string;
+					const html = (this.getNodeParameter('html', itemIndex) as string).trim();
+					if (!html) {
+						throw new NodeOperationError(this.getNode(), 'HTML is required when Source Type is HTML / CSS', {
+							itemIndex,
+						});
+					}
+					body.html = html;
 				} else if (sourceType === 'url') {
-					body.url = this.getNodeParameter('url', itemIndex) as string;
+					const url = (this.getNodeParameter('url', itemIndex) as string).trim();
+					if (!url) {
+						throw new NodeOperationError(this.getNode(), 'URL is required when Source Type is Webpage URL', {
+							itemIndex,
+						});
+					}
+					body.url = url;
 				} else {
 					throw new NodeOperationError(this.getNode(), `Unsupported source type: ${sourceType}`, {
 						itemIndex,
 					});
 				}
 
-				// Replace the URL/method/body below with the exact endpoint and fields from PDFmule's API docs
 				const options: IHttpRequestOptions = {
 					method: 'POST',
-					url: 'https://api.pdfmule.com/v1/convert/pdf',
+					url: endpointUrl,
 					body,
 					json: true,
 				};
@@ -132,9 +157,10 @@ export class Pdfmule implements INodeType {
 				);
 
 				returnData.push({
-					json: typeof responseData === 'object' && responseData !== null
-						? (responseData as Record<string, any>)
-						: { data: responseData },
+					json:
+						typeof responseData === 'object' && responseData !== null
+							? (responseData as Record<string, any>)
+							: { data: responseData },
 					pairedItem: { item: itemIndex },
 				});
 			} catch (error) {
