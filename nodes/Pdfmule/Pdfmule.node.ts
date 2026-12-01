@@ -1,5 +1,6 @@
 import type {
 	IExecuteFunctions,
+	IHttpRequestOptions,
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
@@ -11,10 +12,10 @@ export class Pdfmule implements INodeType {
 		displayName: 'PDFmule',
 		name: 'pdfmule',
 		icon: { light: 'file:pdfmule.svg', dark: 'file:pdfmule.dark.svg' },
-		group: ['input'],
+		group: ['transform'],
 		version: [1],
-		subtitle: '={{$parameter["myString"]}}',
-		description: 'Convert HTML/CSS or webpage URLs to PDF, PNG, or JPEG image using PDFmule API',
+		subtitle: '={{$parameter["operation"] + " (" + $parameter["sourceType"] + ")"}}',
+		description: 'Convert HTML/CSS or webpage URLs to PDF, PNG, or JPEG using PDFmule API',
 		defaults: {
 			name: 'PDFmule',
 		},
@@ -25,28 +26,33 @@ export class Pdfmule implements INodeType {
 			{
 				name: 'pdfmuleApi',
 				required: true,
-			} 
-        ],
+			},
+		],
 		properties: [
 			{
 				displayName: 'Operation',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
-				options: [{ name: 'Append', value: 'append', action: 'Append text to each item' }],
-				default: 'append',
+				options: [
+					{
+						name: 'Convert to PDF',
+						value: 'convertPdf',
+						action: 'Convert HTML or URL to PDF',
+					},
+					{
+						name: 'Convert to PNG',
+						value: 'convertPng',
+						action: 'Convert HTML or URL to PNG',
+					},
+					{
+						name: 'Convert to JPEG',
+						value: 'convertJpeg',
+						action: 'Convert HTML or URL to JPEG',
+					},
+				],
+				default: 'convertPdf',
 			},
-			// Node properties which the user gets displayed and
-			// can change on the node.
-			{
-				displayName: 'My String',
-				name: 'myString',
-				type: 'string',
-				default: '',
-				placeholder: 'Placeholder value',
-				description: 'The description text',
-			},
-            // Added below
 			{
 				displayName: 'Source Type',
 				name: 'sourceType',
@@ -56,7 +62,7 @@ export class Pdfmule implements INodeType {
 					{ name: 'Webpage URL', value: 'url' },
 				],
 				default: 'html',
-				description: 'Choose either HTML/CSS or a webpage URL (never both)',
+				description: 'Choose either HTML/CSS or a webpage URL',
 			},
 			{
 				displayName: 'HTML',
@@ -88,59 +94,61 @@ export class Pdfmule implements INodeType {
 				placeholder: 'https://example.com',
 				description: 'Webpage URL to convert',
 			},
-            // Added above
 		],
 	};
 
-	// The function below is responsible for actually doing whatever this node
-	// is supposed to do. In this case, we're just appending the `myString` property
-	// with whatever the user has entered.
-	// You can make async calls and use `await`.
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
-		const inputItemCount = items.length;
+		const returnData: INodeExecutionData[] = [];
 
-		let item: INodeExecutionData;
-		let myString: string;
-
-		// Iterates over all input items and add the key "myString" with the
-		// value the parameter "myString" resolves to.
-		// (This could be a different value for each item in case it contains an expression)
-		for (let itemIndex = 0; itemIndex < inputItemCount; itemIndex++) {
+		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
-				// The "operation" parameter lets a node expose more than one action.
-				// Branch on it here as you add more options.
 				const operation = this.getNodeParameter('operation', itemIndex) as string;
-				if (operation !== 'append') {
-					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
-						itemIndex,
-					});
-				}
+				const sourceType = this.getNodeParameter('sourceType', itemIndex) as string;
 
-				myString = this.getNodeParameter('myString', itemIndex, '') as string;
-				item = items[itemIndex];
-
-				item.json.myString = myString;
-			} catch (error) {
-				// This node should never fail but we want to showcase how
-				// to handle errors.
-				if (this.continueOnFail()) {
-					items.push({ json: { ...items[itemIndex].json }, error, pairedItem: itemIndex });
+				const body: Record<string, unknown> = {};
+				if (sourceType === 'html') {
+					body.html = this.getNodeParameter('html', itemIndex) as string;
+				} else if (sourceType === 'url') {
+					body.url = this.getNodeParameter('url', itemIndex) as string;
 				} else {
-					// Adding `itemIndex` allows other workflows to handle this error
-					if (error.context) {
-						// If the error thrown already contains the context property,
-						// only append the itemIndex
-						error.context.itemIndex = itemIndex;
-						throw new NodeOperationError(this.getNode(), error, { itemIndex });
-					}
-					throw new NodeOperationError(this.getNode(), error, {
+					throw new NodeOperationError(this.getNode(), `Unsupported source type: ${sourceType}`, {
 						itemIndex,
 					});
 				}
+
+				// Replace the URL/method/body below with the exact endpoint and fields from PDFmule's API docs
+				const options: IHttpRequestOptions = {
+					method: 'POST',
+					url: 'https://api.pdfmule.com/v1/convert/pdf',
+					body,
+					json: true,
+				};
+
+				const responseData = await this.helpers.httpRequestWithAuthentication.call(
+					this,
+					'pdfmuleApi',
+					options,
+				);
+
+				returnData.push({
+					json: typeof responseData === 'object' && responseData !== null
+						? (responseData as Record<string, any>)
+						: { data: responseData },
+					pairedItem: { item: itemIndex },
+				});
+			} catch (error) {
+				if (this.continueOnFail()) {
+					returnData.push({
+						json: { ...items[itemIndex].json, error: (error as Error).message },
+						pairedItem: { item: itemIndex },
+					});
+					continue;
+				}
+				throw new NodeOperationError(this.getNode(), error as Error, { itemIndex });
 			}
 		}
 
-		return [items];
+		return [returnData];
 	}
 }
