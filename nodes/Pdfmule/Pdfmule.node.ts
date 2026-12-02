@@ -164,8 +164,11 @@ export class Pdfmule implements INodeType {
 				const options: IHttpRequestOptions = {
 					method: 'POST',
 					url: config.endpointUrl,
+					headers: {
+						'Content-Type': 'application/json',
+					},
 					body,
-					json: false,
+					json: true,
 					encoding: 'arraybuffer',
 				};
 
@@ -190,6 +193,7 @@ export class Pdfmule implements INodeType {
 						success: true,
 						operation,
 						sourceType,
+						byteLength: buffer.length,
 					},
 					binary: {
 						data: binaryData,
