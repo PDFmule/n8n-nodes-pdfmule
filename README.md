@@ -20,9 +20,11 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 ## Operations
 
-Convert HTML/CSS to PDF
-Convert HTML/CSS to PNG
-Convert HTML/CSS to JPEG
+* Convert HTML/CSS to PDF
+
+* Convert HTML/CSS to PNG
+
+* Convert HTML/CSS to JPEG
 
 ## Credentials
 
