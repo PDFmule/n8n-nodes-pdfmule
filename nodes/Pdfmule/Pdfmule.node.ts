@@ -167,9 +167,9 @@ export class Pdfmule implements INodeType {
 					headers: {
 						'Content-Type': 'application/json',
 					},
-					body,
-					json: true,
-					encoding: 'arraybuffer',
+					body: JSON.stringify(body),
+					json: false,
+					encoding: 'text',
 				};
 
 				const responseData = await this.helpers.httpRequestWithAuthentication.call(
@@ -178,12 +178,32 @@ export class Pdfmule implements INodeType {
 					options,
 				);
 
-				const buffer = Buffer.isBuffer(responseData)
-					? responseData
-					: Buffer.from(responseData as ArrayBuffer);
+				let rawBase64 = Buffer.isBuffer(responseData)
+					? responseData.toString('utf8')
+					: String(responseData ?? '');
+
+				rawBase64 = rawBase64.trim();
+
+				// If the API returned a JSON object containing a base64 field, extract it
+				if (rawBase64.startsWith('{')) {
+					try {
+						const parsed = JSON.parse(rawBase64) as Record<string, unknown>;
+						const candidate = parsed.data ?? parsed.file ?? parsed.base64 ?? parsed.content;
+						if (typeof candidate === 'string') {
+							rawBase64 = candidate;
+						}
+					} catch {
+						// Leave rawBase64 as-is if JSON parsing fails
+					}
+				}
+
+				// Strip optional data URI prefix if present (e.g., data:application/pdf;base64,...)
+				rawBase64 = rawBase64.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+
+				const decodedBuffer = Buffer.from(rawBase64, 'base64');
 
 				const binaryData = await this.helpers.prepareBinaryData(
-					buffer,
+					decodedBuffer,
 					config.fileName,
 					config.mimeType,
 				);
@@ -193,7 +213,6 @@ export class Pdfmule implements INodeType {
 						success: true,
 						operation,
 						sourceType,
-						byteLength: buffer.length,
 					},
 					binary: {
 						data: binaryData,
