@@ -11,7 +11,8 @@ export class PdfmuleApi implements ICredentialType {
 
 	displayName = 'PDFmule API';
 
-	icon: Icon = 'file:pdfmule.svg';
+	//icon: Icon = 'file:pdfmule.svg';
+    icon: Icon = 'file:../nodes/Pdfmule/pdfmule.svg';
 
 	documentationUrl = 'https://pdfmule.com/docs';
 
