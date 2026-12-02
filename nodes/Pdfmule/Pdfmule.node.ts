@@ -14,7 +14,8 @@ export class Pdfmule implements INodeType {
 		icon: { light: 'file:pdfmule.svg', dark: 'file:pdfmule.dark.svg' },
 		group: ['transform'],
 		version: [1],
-		subtitle: '={{$parameter["operation"] + " (" + $parameter["sourceType"] + ")"}}',
+		//subtitle: '={{$parameter["operation"] + " (" + $parameter["sourceType"] + ")"}}',
+        subtitle: 'Convert HTML to PDF, PNG, or JPEG',
 		description: 'Convert HTML/CSS or webpage URLs to PDF, PNG, or JPEG using PDFmule API',
 		defaults: {
 			name: 'PDFmule',

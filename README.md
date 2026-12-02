@@ -1,8 +1,8 @@
 # n8n-nodes-pdfmule
 
-This is an n8n community node. It lets you use _app/service name_ in your n8n workflows.
+This is an n8n community node. It lets you use PDFmule in your n8n workflows.
 
-_App/service name_ is _one or two sentences describing the service this node integrates with_.
+PDFmule is a REST API service that converts raw HTML/CSS or a webpage URL to a PDF document, PNG, or JPEG image.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/n8n-community-license/) workflow automation platform.
 
@@ -20,27 +20,24 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 ## Operations
 
-_List the operations supported by your node._
+Convert HTML/CSS to PDF
+Convert HTML/CSS to PNG
+Convert HTML/CSS to JPEG
 
 ## Credentials
 
-_If users need to authenticate with the app/service, provide details here. You should include prerequisites (such as signing up with the service), available authentication methods, and how to set them up._
+You must obtain an API key to use this service. You may obtain a free API key by visiting [https://pdfmule.com](https://pdfmule.com), signing up, navigating to the "Account page", and clicking "Generate New API Key".   
 
 ## Compatibility
 
-_State the minimum n8n version, as well as which versions you test against. You can also include any known version incompatibility issues._
-
 ## Usage
-
-_This is an optional section. Use it to help users with any difficult or confusing aspects of the node._
-
-_By the time users are looking for community nodes, they probably already know n8n basics. But if you expect new users, you can link to the [Try it out](https://docs.n8n.io/try-it-out/) documentation to help them get started._
+[Try it out](https://docs.n8n.io/try-it-out/) documentation to help get started with n8n.
 
 ## Resources
 
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
-* _Link to app/service documentation._
+* [PDFmule REST API Documentation](https://pdfmule.com/docs)
 
 ## Version history
 
-_This is another optional section. If your node has multiple versions, include a short description of available versions and what changed, as well as any compatibility impact._
+1.0 released 12/26
