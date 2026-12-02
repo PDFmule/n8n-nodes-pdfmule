@@ -42,4 +42,4 @@ You must obtain an API key to use this service. You may obtain a free API key by
 
 ## Version history
 
-1.0.2 released 12/26
+1.0.5 released 12/26
