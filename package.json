@@ -1,6 +1,6 @@
 {
     "name": "n8n-nodes-pdfmule",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "description": "Convert HTML/CSS or webpage URLs to PDF, PNG, or JPEG images using the PDFmule API.",
     "license": "MIT",
     "homepage": "https://pdfmule.com",
