@@ -102,25 +102,43 @@ export class Pdfmule implements INodeType {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
 
+		const outputConfig: Record<
+			string,
+			{ endpointUrl: string; fileName: string; mimeType: string }
+		> = {
+			convertPdf: {
+				endpointUrl: 'https://api.pdfmule.com/v1/convert/pdf',
+				fileName: 'output.pdf',
+				mimeType: 'application/pdf',
+			},
+			convertPng: {
+				endpointUrl: 'https://api.pdfmule.com/v1/convert/png',
+				fileName: 'output.png',
+				mimeType: 'image/png',
+			},
+			convertJpeg: {
+				endpointUrl: 'https://api.pdfmule.com/v1/convert/jpeg',
+				fileName: 'output.jpeg',
+				mimeType: 'image/jpeg',
+			},
+		};
+
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
 				const operation = this.getNodeParameter('operation', itemIndex) as string;
 				const sourceType = this.getNodeParameter('sourceType', itemIndex) as string;
 
-				let endpointUrl: string;
-				if (operation === 'convertPdf') {
-					endpointUrl = 'https://api.pdfmule.com/v1/convert/pdf';
-				} else if (operation === 'convertPng') {
-					endpointUrl = 'https://api.pdfmule.com/v1/convert/png';
-				} else if (operation === 'convertJpeg') {
-					endpointUrl = 'https://api.pdfmule.com/v1/convert/jpeg';
-				} else {
+				const config = outputConfig[operation];
+				if (!config) {
 					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
 						itemIndex,
 					});
 				}
 
-				const body: Record<string, unknown> = {};
+				const body: Record<string, unknown> = {
+					responseType: 'binary',
+				};
+
 				if (sourceType === 'html') {
 					const html = (this.getNodeParameter('html', itemIndex) as string).trim();
 					if (!html) {
@@ -145,9 +163,10 @@ export class Pdfmule implements INodeType {
 
 				const options: IHttpRequestOptions = {
 					method: 'POST',
-					url: endpointUrl,
+					url: config.endpointUrl,
 					body,
-					json: true,
+					json: false,
+					encoding: 'arraybuffer',
 				};
 
 				const responseData = await this.helpers.httpRequestWithAuthentication.call(
@@ -156,11 +175,25 @@ export class Pdfmule implements INodeType {
 					options,
 				);
 
+				const buffer = Buffer.isBuffer(responseData)
+					? responseData
+					: Buffer.from(responseData as ArrayBuffer);
+
+				const binaryData = await this.helpers.prepareBinaryData(
+					buffer,
+					config.fileName,
+					config.mimeType,
+				);
+
 				returnData.push({
-					json:
-						typeof responseData === 'object' && responseData !== null
-							? (responseData as Record<string, any>)
-							: { data: responseData },
+					json: {
+						success: true,
+						operation,
+						sourceType,
+					},
+					binary: {
+						data: binaryData,
+					},
 					pairedItem: { item: itemIndex },
 				});
 			} catch (error) {
